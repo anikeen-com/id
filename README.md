@@ -706,6 +706,21 @@ arrive more than once or out of order: use `$event['id']` to skip duplicates, an
 object through the API when the current state matters. The admin panel can send a
 `webhook.test` event to check your endpoint.
 
+**Selling as your own merchant** (your organisation sells itself, not Anikeen): when a customer
+withdraws from or cancels one of your contracts through Anikeen ID, you get
+`withdrawal.received` / `cancellation.received` (`EventType::WITHDRAWAL_RECEIVED`,
+`EventType::CANCELLATION_RECEIVED`) per order or subscription. Anikeen ID only received the
+declaration as your messenger; `$event['data']['declaration']` holds it word for word (`content`)
+with `received_at` and `forwarded_at`. You process it and refund through your own payment account
+within 14 days of `received_at`.
+
+```php
+if ($event['type'] === EventType::WITHDRAWAL_RECEIVED) {
+    $declaration = $event['data']['declaration'];
+    Withdrawals::open($object['id'], $declaration['received_at'], $declaration['content']);
+}
+```
+
 `subscription.renewed` (`EventType::SUBSCRIPTION_RENEWED`) is sent once for every period booked
 on the user's monthly order, **the first one included**, with `$event['data']['period']`:
 `{subscription_id, period_start, period_end, periods, first_period, unit, order_id, order_item_id,

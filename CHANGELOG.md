@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.12.0-beta.1 (2026-11-28)
+
+Own sellers: withdrawals and cancellations forwarded to the seller (envoyr/anikeen-tasks#252).
+Needs the identity release with #252 (on staging).
+
+### Added
+
+- `EventType::WITHDRAWAL_RECEIVED` (`withdrawal.received`) and `EventType::CANCELLATION_RECEIVED`
+  (`cancellation.received`): a customer withdrew from / cancelled a contract your organisation sold
+  as merchant; `data.declaration` carries the declaration Anikeen ID received as your messenger.
+
 ## 3.11.0 (2026-11-27)
 
 Service products, catalog prices and domains as services (epic envoyr/anikeen-tasks#205), plus the

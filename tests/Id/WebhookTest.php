@@ -110,5 +110,9 @@ class WebhookTest extends TestCase
     {
         $this->assertSame('app_access.revoked', EventType::APP_ACCESS_REVOKED);
         $this->assertContains(EventType::APP_ACCESS_REVOKED, EventType::all());
+        $this->assertSame('withdrawal.received', EventType::WITHDRAWAL_RECEIVED);
+        $this->assertSame('cancellation.received', EventType::CANCELLATION_RECEIVED);
+        $this->assertContains(EventType::WITHDRAWAL_RECEIVED, EventType::all());
+        $this->assertContains(EventType::CANCELLATION_RECEIVED, EventType::all());
     }
 }
