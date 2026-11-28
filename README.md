@@ -519,6 +519,42 @@ $shipments = $order->shipments()->toArray();  // each with items: [{order_item_i
 
 Only the app that created the order (or a trusted app) can ship it, and only once it is paid.
 
+#### Delivery status
+
+Orders with physical goods carry `fulfillment`: one `stage` for order lists and the steps reached
+so far (times only – no staff, storage bins or pick list numbers). Anikeen ID computes it, so your
+shop shows the same as every other app. Parcels the warehouse packed but hasn't handed to the
+carrier yet come with `shipments(includePacked: true)`:
+
+```php
+use Anikeen\Id\Enums\FulfillmentStage;
+
+$order = $user->orders()->find($orderId);
+$fulfillment = $order->fulfillment();   // null without physical goods
+
+$fulfillment->stage;                    // FulfillmentStage::PACKED, ::PARTIALLY_SHIPPED, ::SHIPPED, …
+$fulfillment->expected_dispatch_at;     // "2026-12-03" while goods wait in the warehouse
+$fulfillment->backordered_units;        // units the supplier still delivers
+$fulfillment->steps;                    // [{key: "placed", at: "…"}, {key: "paid", at: "…"}, …]
+
+foreach ($order->shipments(includePacked: true)->toArray() as $parcel) {
+    $parcel->status;                    // packed, shipped or lost
+    $parcel->service;                   // warensendung, dhl_kleinpaket, dhl_paket, brief or null
+    $parcel->tracking?->url;            // the carrier's tracking page (only when trackable)
+    $parcel->tracking?->estimated_delivery_at;  // "2026-12-03"
+    $parcel->tracking?->contact_after;  // without tracking: offer "not arrived? write to us" from this day
+}
+```
+
+`picking` only appears when the warehouse picks with pick lists. A Warensendung has no tracking:
+show the expected day instead. Subscribe to `order.fulfillment_updated` (opt-in, not part of `*`)
+to hear about every change of `stage`, e.g. for a push message.
+
+The order confirmation and the shipping mail have a "Track order" button. It opens your own order
+page when you set an order URL template (e.g. `https://shop.test/account/orders/{number}`, with
+`{number}` and/or `{order}`) in the Developer Console under Branding › Shop profile; otherwise the
+order on Anikeen ID, which shows the same timeline.
+
 ### Subscriptions
 
 Subscriptions work like orders: create a draft, let the user confirm it, read it back.

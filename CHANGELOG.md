@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.12.0-beta.2 (2026-11-28)
+
+Delivery status of orders (envoyr/anikeen-tasks#272). Needs the identity release with #272 (on
+staging). Contains 3.12.0-beta.1.
+
+### Added
+
+- `fulfillment` on orders (`Order::fulfillment()`): `stage` (`Enums\FulfillmentStage`), `stage_at`,
+  `expected_dispatch_at`, `backordered_units`, `shipments_total`, `shipments_shipped`, `steps`.
+- `Order::shipments(includePacked: true)`: also parcels waiting for the carrier; shipments carry
+  `status`, `handed_over_at`, `service`, `trackable`, `lost_at` and `tracking` (number and link
+  when trackable, `estimated_delivery_at`, `contact_after`).
+- `EventType::ORDER_FULFILLMENT_UPDATED` (`order.fulfillment_updated`, opt-in).
+
 ## 3.12.0-beta.1 (2026-11-28)
 
 Own sellers: withdrawals and cancellations forwarded to the seller (envoyr/anikeen-tasks#252).

@@ -20,6 +20,13 @@ final class EventType
      */
     public const ORDER_REFUNDED = 'order.refunded';
 
+    /**
+     * The delivery status of an order with physical goods changed: `data.stage` and
+     * `data.previous_stage` (FulfillmentStage), the order with its `fulfillment`. Times only, no
+     * staff or storage data. Opt-in: only endpoints that select this event get it (not through `*`).
+     */
+    public const ORDER_FULFILLMENT_UPDATED = 'order.fulfillment_updated';
+
     public const SUBSCRIPTION_CREATED = 'subscription.created';
     public const SUBSCRIPTION_ACTIVATED = 'subscription.activated';
     public const SUBSCRIPTION_PAUSED = 'subscription.paused';

@@ -17,6 +17,14 @@ use Throwable;
  * @property object $shipping_address
  * @property null|string $note
  * @property string $shipped_at
+ * @property string $status packed (waiting for the carrier, only with `shipments(includePacked: true)`), shipped or lost
+ * @property null|string $handed_over_at when it was handed to the carrier
+ * @property null|string $service how it travels (label bought in Anikeen ID): warensendung, brief, dhl_kleinpaket, dhl_paket; null otherwise
+ * @property bool $trackable whether the customer can follow it at the carrier (never for warensendung)
+ * @property null|string $lost_at marked lost: its goods are shipped again or refunded
+ * @property null|object $tracking null while packed or lost, else: carrier, number and url (only when trackable),
+ *                                 estimated_delivery_at (Y-m-d), contact_after (Y-m-d: without tracking, from when to
+ *                                 offer "not arrived? write to us"), status, delivered_at, events (carrier tracking, not filled yet)
  */
 class Shipment extends BaseResource
 {
