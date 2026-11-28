@@ -19,7 +19,7 @@ use Throwable;
  * @property null|string $return_url where the user returns after confirming
  * @property null|string $expires_at when a draft created with `confirm` is cancelled unless confirmed
  * @property null|object $fulfillment the delivery status of physical goods (null without):
- *                                    - stage: FulfillmentStage (paid, held, backordered, picking, packed, partially_shipped, shipped, lost, cancelled, refunded …)
+ *                                    - stage: FulfillmentStage (placed, payment_failed, paid, held, backordered, picking, packed, partially_shipped, shipped, lost, cancelled, refunded; in_transit/delivered reserved)
  *                                    - stage_at: when it was reached
  *                                    - expected_dispatch_at: the day (Y-m-d) the goods still in the warehouse are expected to leave, else null
  *                                    - backordered_units: units the supplier still delivers
@@ -128,6 +128,7 @@ class Order extends BaseResource
      *
      * With `$includePacked`, also parcels packed by the warehouse that still wait for the carrier
      * (`status` packed, without tracking number or delivery note) – for a delivery status page.
+     * `find()` returns handed-over parcels only.
      *
      * @throws Throwable
      */
@@ -144,7 +145,7 @@ class Order extends BaseResource
      */
     public function fulfillment(): ?object
     {
-        return $this->fulfillment ?? null;
+        return is_object($this->fulfillment ?? null) ? $this->fulfillment : null;
     }
 
     /**
