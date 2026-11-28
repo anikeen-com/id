@@ -143,6 +143,7 @@ final class EventType
      * name, email, contract_reference, locale, content, forwarding_id}` (`content`: the declaration
      * word for word, label => value). Process it and refund through your own payment account
      * (within 14 days of `received_at`); the same declaration is in your e-commerce panel and mail.
+     * Delivered through `*` (not opt-in).
      */
     public const WITHDRAWAL_RECEIVED = 'withdrawal.received';
 

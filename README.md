@@ -657,8 +657,8 @@ carry it over: send the successor the rest (`'duration' => 'repeating'`,
 
 ### Webhooks
 
-Anikeen ID sends `order.*`, `subscription.*` and `checkout.*` events to the webhook endpoints of
-your app (see [`EventType`](src/Id/Webhooks/EventType.php) for all of them). Verify each request
+Anikeen ID sends `order.*`, `subscription.*`, `checkout.*` and further events (e.g.
+`withdrawal.received`, `cancellation.received`, `user.*`) to the webhook endpoints of your app (see [`EventType`](src/Id/Webhooks/EventType.php) for all of them). Verify each request
 with the raw body and answer 2xx within 10 seconds; failed deliveries are retried for about three
 days.
 
@@ -709,16 +709,20 @@ object through the API when the current state matters. The admin panel can send 
 **Selling as your own merchant** (your organisation sells itself, not Anikeen): when a customer
 withdraws from or cancels one of your contracts through Anikeen ID, you get
 `withdrawal.received` / `cancellation.received` (`EventType::WITHDRAWAL_RECEIVED`,
-`EventType::CANCELLATION_RECEIVED`) per order or subscription. Anikeen ID only received the
+`EventType::CANCELLATION_RECEIVED`): `withdrawal.received` per order or subscription,
+`cancellation.received` per subscription. Both come through `*` (not opt-in). Anikeen ID only received the
 declaration as your messenger; `$event['data']['declaration']` holds it word for word (`content`)
 with `received_at` and `forwarded_at`. You process it and refund through your own payment account
 within 14 days of `received_at`.
 
 ```php
-if ($event['type'] === EventType::WITHDRAWAL_RECEIVED) {
-    $declaration = $event['data']['declaration'];
-    Withdrawals::open($object['id'], $declaration['received_at'], $declaration['content']);
-}
+$object = $event['data']['object'];
+
+match ($event['type']) {
+    EventType::WITHDRAWAL_RECEIVED => Withdrawals::open($object['id'], $event['data']['declaration']),
+    EventType::CANCELLATION_RECEIVED => Cancellations::open($object['id'], $event['data']['declaration']),
+    default => null,
+};
 ```
 
 `subscription.renewed` (`EventType::SUBSCRIPTION_RENEWED`) is sent once for every period booked
