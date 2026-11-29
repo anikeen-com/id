@@ -18,6 +18,14 @@ use Throwable;
  * @property null|object $metadata the app's own data, returned as is
  * @property null|string $return_url where the user returns after confirming
  * @property null|string $expires_at when a draft created with `confirm` is cancelled unless confirmed
+ * @property null|object $fulfillment the delivery status of physical goods (null without):
+ *                                    - stage: FulfillmentStage (placed, payment_failed, paid, held, backordered, picking, packed, partially_shipped, shipped, lost, cancelled, refunded; in_transit/delivered reserved)
+ *                                    - stage_at: when it was reached
+ *                                    - expected_dispatch_at: the day (Y-m-d) the goods still in the warehouse are expected to leave, else null
+ *                                    - backordered_units: units the supplier still delivers
+ *                                    - service / planned_service: warensendung, brief, dhl_kleinpaket, dhl_paket or null (first parcel / planned)
+ *                                    - shipments_total / shipments_shipped: parcels (incl. the one still to come) and how many are on their way
+ *                                    - steps: [{key, at, until?}] reached so far, oldest first – times only
  */
 class Order extends BaseResource
 {
@@ -119,14 +127,26 @@ class Order extends BaseResource
     /**
      * Deliveries of this order's goods; `create()` ships them (see Shipments::create()).
      *
+     * With `$includePacked`, also parcels packed by the warehouse that still wait for the carrier
+     * (`status` packed, without tracking number or delivery note) – for a delivery status page.
+     * `find()` returns handed-over parcels only.
+     *
      * @throws Throwable
      */
-    public function shipments(): Shipments
+    public function shipments(bool $includePacked = false): Shipments
     {
         return Shipments::builder(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/orders/%s/shipments', $this->id)))
+            ->request('GET', sprintf('v1/orders/%s/shipments', $this->id), [], $includePacked ? ['include' => 'packed'] : []))
             ->setBillable($this->billable)
             ->setParent($this);
+    }
+
+    /**
+     * The delivery status (`fulfillment`) as an object, null for orders without physical goods.
+     */
+    public function fulfillment(): ?object
+    {
+        return is_object($this->fulfillment ?? null) ? $this->fulfillment : null;
     }
 
     /**

@@ -522,6 +522,42 @@ $shipments = $order->shipments()->toArray();  // each with items: [{order_item_i
 
 Only the app that created the order (or a trusted app) can ship it, and only once it is paid.
 
+#### Delivery status
+
+Orders with physical goods carry `fulfillment`: one `stage` for order lists and the steps reached
+so far (times only – no staff, storage bins or pick list numbers). Anikeen ID computes it, so your
+shop shows the same as every other app. Parcels the warehouse packed but hasn't handed to the
+carrier yet come with `shipments(includePacked: true)`:
+
+```php
+use Anikeen\Id\Enums\FulfillmentStage;
+
+$order = $user->orders()->find($orderId);
+$fulfillment = $order->fulfillment();   // null without physical goods
+
+$fulfillment->stage;                    // FulfillmentStage::PACKED, ::PARTIALLY_SHIPPED, ::SHIPPED, …
+$fulfillment->expected_dispatch_at;     // "2026-12-03" while goods wait in the warehouse
+$fulfillment->backordered_units;        // units the supplier still delivers
+$fulfillment->steps;                    // [{key: "placed", at: "…"}, {key: "paid", at: "…"}, …]
+
+foreach ($order->shipments(includePacked: true)->toArray() as $parcel) {
+    $parcel->status;                    // packed, shipped or lost
+    $parcel->service;                   // warensendung, dhl_kleinpaket, dhl_paket, brief or null
+    $parcel->tracking?->url;            // the carrier's tracking page (only when trackable)
+    $parcel->tracking?->estimated_delivery_at;  // "2026-12-03"
+    $parcel->tracking?->contact_after;  // without tracking: offer "not arrived? write to us" from this day
+}
+```
+
+`picking` only appears when the warehouse picks with pick lists. A Warensendung has no tracking:
+show the expected day instead. Subscribe to `order.fulfillment_updated` (opt-in, not part of `*`)
+to hear about every change of `stage`, e.g. for a push message.
+
+The order confirmation and the shipping mail have a "Track order" button. It opens your own order
+page when you set an order URL template (e.g. `https://shop.test/account/orders/{number}`, with
+`{number}` and/or `{order}`) in the Developer Console under Branding › Shop profile; otherwise the
+order on Anikeen ID, which shows the same timeline.
+
 ### Subscriptions
 
 Subscriptions work like orders: create a draft, let the user confirm it, read it back.
@@ -660,8 +696,8 @@ carry it over: send the successor the rest (`'duration' => 'repeating'`,
 
 ### Webhooks
 
-Anikeen ID sends `order.*`, `subscription.*` and `checkout.*` events to the webhook endpoints of
-your app (see [`EventType`](src/Id/Webhooks/EventType.php) for all of them). Verify each request
+Anikeen ID sends `order.*`, `subscription.*`, `checkout.*` and further events (e.g.
+`withdrawal.received`, `cancellation.received`, `user.*`) to the webhook endpoints of your app (see [`EventType`](src/Id/Webhooks/EventType.php) for all of them). Verify each request
 with the raw body and answer 2xx within 10 seconds; failed deliveries are retried for about three
 days.
 
@@ -708,6 +744,25 @@ Route::post('webhooks/anikeen', function (Request $request) {
 arrive more than once or out of order: use `$event['id']` to skip duplicates, and reload the
 object through the API when the current state matters. The admin panel can send a
 `webhook.test` event to check your endpoint.
+
+**Selling as your own merchant** (your organisation sells itself, not Anikeen): when a customer
+withdraws from or cancels one of your contracts through Anikeen ID, you get
+`withdrawal.received` / `cancellation.received` (`EventType::WITHDRAWAL_RECEIVED`,
+`EventType::CANCELLATION_RECEIVED`): `withdrawal.received` per order or subscription,
+`cancellation.received` per subscription. Both come through `*` (not opt-in). Anikeen ID only received the
+declaration as your messenger; `$event['data']['declaration']` holds it word for word (`content`)
+with `received_at` and `forwarded_at`. You process it and refund through your own payment account
+within 14 days of `received_at`.
+
+```php
+$object = $event['data']['object'];
+
+match ($event['type']) {
+    EventType::WITHDRAWAL_RECEIVED => Withdrawals::open($object['id'], $event['data']['declaration']),
+    EventType::CANCELLATION_RECEIVED => Cancellations::open($object['id'], $event['data']['declaration']),
+    default => null,
+};
+```
 
 `subscription.renewed` (`EventType::SUBSCRIPTION_RENEWED`) is sent once for every period booked
 on the user's monthly order, **the first one included**, with `$event['data']['period']`:

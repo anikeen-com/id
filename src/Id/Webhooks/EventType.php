@@ -20,6 +20,13 @@ final class EventType
      */
     public const ORDER_REFUNDED = 'order.refunded';
 
+    /**
+     * The delivery status of an order with physical goods changed: `data.stage` and
+     * `data.previous_stage` (FulfillmentStage), the order with its `fulfillment`. Times only, no
+     * staff or storage data. Opt-in: only endpoints that select this event get it (not through `*`).
+     */
+    public const ORDER_FULFILLMENT_UPDATED = 'order.fulfillment_updated';
+
     public const SUBSCRIPTION_CREATED = 'subscription.created';
     public const SUBSCRIPTION_ACTIVATED = 'subscription.activated';
     public const SUBSCRIPTION_PAUSED = 'subscription.paused';
@@ -134,6 +141,25 @@ final class EventType
      * through `*`).
      */
     public const APP_ACCESS_REVOKED = 'app_access.revoked';
+
+    /**
+     * Your organisation sells itself through Anikeen ID (it is the merchant, not Anikeen) and a
+     * customer withdrew from one of its contracts. Anikeen ID received the declaration only as your
+     * messenger, confirmed its receipt to the customer and forwards it: `data.object` is the order or
+     * subscription (one event per contract), `data.declaration` `{id, type, received_at, forwarded_at,
+     * name, email, contract_reference, locale, content, forwarding_id}` (`content`: the declaration
+     * word for word, label => value). Process it and refund through your own payment account
+     * (within 14 days of `received_at`); the same declaration is in your e-commerce panel and mail.
+     * Delivered through `*` (not opt-in).
+     */
+    public const WITHDRAWAL_RECEIVED = 'withdrawal.received';
+
+    /**
+     * Like WITHDRAWAL_RECEIVED for a cancellation (§ 312k BGB) of a subscription your organisation
+     * sold: `data.object` is the subscription, `data.declaration` the declaration. The end of the
+     * subscription follows with subscription.cancelled.
+     */
+    public const CANCELLATION_RECEIVED = 'cancellation.received';
 
     public const TEST = 'webhook.test';
 

@@ -8,6 +8,32 @@
   `dhl_paket`) on zone methods; `AppShipping::rates()` methods carry `franking`, `tracked`,
   `tracking` (`basic` Warensendung / `full` DHL parcel) and `price_from`. Docs and types only – the SDK passes the fields through, no release needed; needs identity with #271.
 
+## 3.12.0-beta.2 (2026-11-28)
+
+Delivery status of orders (envoyr/anikeen-tasks#272). Needs the identity release with #272 (on
+staging). Contains 3.12.0-beta.1.
+
+### Added
+
+- `fulfillment` on orders (`Order::fulfillment()`): `stage` (`Enums\FulfillmentStage`), `stage_at`,
+  `expected_dispatch_at`, `backordered_units`, `shipments_total`, `shipments_shipped`, `steps`.
+- `Order::shipments(includePacked: true)`: also parcels waiting for the carrier; shipments carry
+  `status`, `handed_over_at`, `service`, `trackable`, `lost_at` and `tracking` (number and link
+  when trackable, `estimated_delivery_at`, `contact_after`).
+- `EventType::ORDER_FULFILLMENT_UPDATED` (`order.fulfillment_updated`, opt-in).
+- Documented since: `fulfillment.service`/`planned_service`, `tracking.level` (full, basic = Warenpost number with Deutsche Post Basis-Sendungsverfolgung, none).
+
+## 3.12.0-beta.1 (2026-11-28)
+
+Own sellers: withdrawals and cancellations forwarded to the seller (envoyr/anikeen-tasks#252).
+Needs the identity release with #252 (on staging).
+
+### Added
+
+- `EventType::WITHDRAWAL_RECEIVED` (`withdrawal.received`) and `EventType::CANCELLATION_RECEIVED`
+  (`cancellation.received`): a customer withdrew from / cancelled a contract your organisation sold
+  as merchant; `data.declaration` carries the declaration Anikeen ID received as your messenger.
+
 ## 3.11.0 (2026-11-27)
 
 Service products, catalog prices and domains as services (epic envoyr/anikeen-tasks#205), plus the
