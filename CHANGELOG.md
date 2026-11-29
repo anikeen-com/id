@@ -13,7 +13,7 @@ staging). Contains 3.12.0-beta.1.
   `status`, `handed_over_at`, `service`, `trackable`, `lost_at` and `tracking` (number and link
   when trackable, `estimated_delivery_at`, `contact_after`).
 - `EventType::ORDER_FULFILLMENT_UPDATED` (`order.fulfillment_updated`, opt-in).
-- Documented since: `fulfillment.service`/`planned_service`, `tracking.level` (Warenpost number with Deutsche Post link).
+- Documented since: `fulfillment.service`/`planned_service`, `tracking.level` (full, basic = Warenpost number with Deutsche Post Basis-Sendungsverfolgung, none).
 
 ## 3.12.0-beta.1 (2026-11-28)
 
