@@ -104,7 +104,7 @@ class AppShipping
      * surcharge (an order with `age_check`) – only for apps where Anikeen ID enabled the age check,
      * others get 422.
      *
-     * @return object {zone: null|{id, name}, methods: list<{id, name, description, price, free_from, age_check_price, franking, tracked, price_from}>};
+     * @return object {zone: null|{id, name}, methods: list<{id, name, description, price, free_from, age_check_price, franking, tracked, liability, price_from}>};
      *                zone null: the app doesn't ship there; a method priced by the parcel quotes its
      *                cheapest franking here (price_from true, there are no goods)
      *
