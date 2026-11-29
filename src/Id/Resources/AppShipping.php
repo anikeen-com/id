@@ -61,7 +61,7 @@ class AppShipping
      *     countries: list<string>,
      *     postal_codes?: null|list<string>,
      *     sort?: int,
-     *     methods?: list<array{name: string, gross_price: float|int|string, free_from?: null|float|int|string, age_check_price?: null|float|int|string, description?: null|string, active?: bool, sort?: int}>
+     *     methods?: list<array{name: string, gross_price: float|int|string, free_from?: null|float|int|string, age_check_price?: null|float|int|string, franking?: null|string, description?: null|string, active?: bool, sort?: int}>
      * } $attributes
      *   - countries:    ISO 3166-1 alpha-2 codes, e.g. ["DE"]
      *   - postal_codes: patterns, e.g. ["25980", "26*", "25938...25999"]; empty: the whole countries
@@ -69,7 +69,9 @@ class AppShipping
      *   - methods:      e.g. "DHL Paket" 3.99 (gross), free_from 20.00 (goods value, gross),
      *                   age_check_price 1.99 (surcharge for the carrier's age check on delivery, e.g. DHL
      *                   Alterssichtprüfung 18; null/left out: the method doesn't offer it; only used by
-     *                   apps where Anikeen ID enabled the age check)
+     *                   apps where Anikeen ID enabled the age check);
+     *                   franking "warensendung" or "dhl_paket": priced by the parcel – the postage
+     *                   the goods' parcel needs (gross_price unused), not offered when it doesn't fit
      *
      * @throws ApiException 422 for an unknown country
      */
@@ -102,8 +104,9 @@ class AppShipping
      * surcharge (an order with `age_check`) – only for apps where Anikeen ID enabled the age check,
      * others get 422.
      *
-     * @return object {zone: null|{id, name}, methods: list<{id, name, description, price, free_from, age_check_price}>};
-     *                zone null: the app doesn't ship there
+     * @return object {zone: null|{id, name}, methods: list<{id, name, description, price, free_from, age_check_price, franking, tracked, tracking, price_from}>};
+     *                zone null: the app doesn't ship there; a method priced by the parcel quotes its
+     *                cheapest franking here (price_from true, there are no goods)
      *
      * @throws ApiException
      */

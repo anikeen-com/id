@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Shipping methods priced by the parcel (envoyr/anikeen-tasks#271): `franking` (`warensendung`,
+  `dhl_paket`) on zone methods; `AppShipping::rates()` methods carry `franking`, `tracked`,
+  `tracking` (`basic` Warensendung / `full` DHL parcel) and `price_from`. Docs and types only – the SDK passes the fields through, no release needed; needs identity with #271.
+
 ## 3.12.0-beta.2 (2026-11-28)
 
 Delivery status of orders (envoyr/anikeen-tasks#272). Needs the identity release with #272 (on
