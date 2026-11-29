@@ -317,4 +317,18 @@ class InventoryTest extends TestCase
         $this->assertSame('jpc', $history->changes[0]->source);
         $this->assertSame('GET /api/v1/client/products/p1/prices Bearer app-token', $this->line(0));
     }
+
+    public function test_price_checks_reads_every_page(): void
+    {
+        $this->respond(200, ['data' => [['product_id' => 'p1', 'isbn' => '9783963583940', 'availability_state' => 'available']], 'meta' => ['last_page' => 2]]);
+        $this->respond(200, ['data' => [['product_id' => 'p2', 'isbn' => '9783551000000', 'checked_at' => null]], 'meta' => ['last_page' => 2]]);
+
+        $checks = app(AnikeenId::class)->inventory()->priceChecks(['checked_since' => '2026-11-01']);
+
+        $this->assertSame(['p1', 'p2'], array_map(fn (object $check) => $check->product_id, $checks));
+        $this->assertSame('available', $checks[0]->availability_state);
+        $this->assertSame('GET /api/v1/client/products/price-checks Bearer app-token', $this->line(0));
+        $this->assertStringContainsString('checked_since=2026-11-01', $this->sent[0]['request']->getUri()->getQuery());
+        $this->assertStringContainsString('page=2', $this->sent[1]['request']->getUri()->getQuery());
+    }
 }
