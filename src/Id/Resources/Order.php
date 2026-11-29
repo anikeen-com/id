@@ -23,6 +23,7 @@ use Throwable;
  *                                    - stage_at: when it was reached
  *                                    - expected_dispatch_at: the day (Y-m-d) the goods still in the warehouse are expected to leave, else null
  *                                    - backordered_units: units the supplier still delivers
+ *                                    - service / planned_service: warensendung, brief, dhl_kleinpaket, dhl_paket or null (first parcel / planned)
  *                                    - shipments_total / shipments_shipped: parcels (incl. the one still to come) and how many are on their way
  *                                    - steps: [{key, at, until?}] reached so far, oldest first – times only
  */
