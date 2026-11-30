@@ -43,4 +43,4 @@ class OrderItem extends BaseResource
         return $this->billable->anikeenId()
             ->request('DELETE', Path::format('v1/orders/%s/items/%s', $this->parent->id, $this->id))->success();
     }
-}
+}
