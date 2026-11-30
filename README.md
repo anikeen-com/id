@@ -422,7 +422,7 @@ $shipping->createZone(['name' => 'Islands', 'countries' => ['DE'], 'postal_codes
     'methods' => [['name' => 'Island delivery', 'gross_price' => '59.90']]]);
 $shipping->createZone(['name' => 'Germany', 'countries' => ['DE'], 'sort' => 1, 'methods' => [
     ['name' => 'DHL Paket', 'description' => 'with tracking', 'gross_price' => '3.99', 'free_from' => '20.00'],
-    ['name' => 'Warenpost', 'gross_price' => '2.70'],
+    ['name' => 'Warensendung', 'gross_price' => '2.70'],
 ]]);
 // or priced by the parcel (identity with envoyr/anikeen-tasks#271): the postage the goods need
 // ['name' => 'Warensendung', 'description' => 'basic tracking', 'franking' => 'warensendung', 'gross_price' => '2.70', 'free_from' => '20.00'],
