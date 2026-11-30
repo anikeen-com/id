@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Deprecated
+
+- `OrderItem::update()`: Anikeen ID has no update of an order item – the endpoint always answered
+  403 and was removed (now 405, envoyr/anikeen-tasks#12). Delete the item and add a new one. The
+  method stays until 4.0; its docblock wrongly described an `items` array.
+
 ### Fixed
 
 - IDs in request paths are URL-encoded (`Anikeen\Support\Path::format()`): an ID with `/`, `?` or `#`

@@ -18,19 +18,11 @@ class OrderItem extends BaseResource
     /**
      * Update given order item from given order.
      *
-     * VAT is calculated based on the billing address and shown in the order item response.
-     *
-     * @param array{
-     *       items: array<array{
-     *           type:        string,
-     *           name:        string,
-     *           description: string,
-     *           price:       float|int,
-     *           unit:        string,
-     *           units:       int
-     *       }>
-     *   } $attributes The order data:
-     *     - items:           Array of order items, each with type, name, description, price, unit, and quantity
+     * @deprecated Anikeen ID has no update of an order item (the endpoint always refused it and was
+     *             removed, envoyr/anikeen-tasks#12): delete the item with delete() and add a new one
+     *             (POST v1/orders/{order}/items). Calling it throws an ApiException
+     *             (405). Will be removed in 4.0.
+     * @param array<string, mixed> $attributes ignored by Anikeen ID
      * @throws Throwable
      */
     public function update(array $attributes = []): self
@@ -51,4 +43,4 @@ class OrderItem extends BaseResource
         return $this->billable->anikeenId()
             ->request('DELETE', Path::format('v1/orders/%s/items/%s', $this->parent->id, $this->id))->success();
     }
-}
+}
