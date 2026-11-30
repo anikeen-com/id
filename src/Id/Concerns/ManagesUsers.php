@@ -3,6 +3,7 @@
 
 namespace Anikeen\Id\Concerns;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\ApiOperations\Get;
 use Anikeen\Id\ApiOperations\Post;
 use Anikeen\Id\Exceptions\ApiException;
@@ -109,7 +110,7 @@ trait ManagesUsers
     public function findUserById(string $userId): ?User
     {
         try {
-            return new User(AppRequest::send('GET', sprintf('v1/client/users/%s', rawurlencode($userId)))->data);
+            return new User(AppRequest::send('GET', Path::format('v1/client/users/%s', $userId))->data);
         } catch (ApiException $e) {
             // only Anikeen ID's own answer means "no such user", not e.g. an unknown route
             if ($e->isNotFound() && $e->error === 'user_not_found') {

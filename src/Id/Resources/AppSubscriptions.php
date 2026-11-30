@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\AnikeenId;
 use Anikeen\Id\Contracts\Billable;
 use Anikeen\Id\Exceptions\ApiException;
@@ -113,7 +114,7 @@ class AppSubscriptions
     public function find(string $id): ?AppSubscription
     {
         try {
-            $subscription = new AppSubscription(AppRequest::send('GET', sprintf('v1/client/subscriptions/%s', $id))->data);
+            $subscription = new AppSubscription(AppRequest::send('GET', Path::format('v1/client/subscriptions/%s', $id))->data);
         } catch (ApiException $e) {
             if ($e->isNotFound()) {
                 return null;

@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Exceptions\ApiException;
 use Anikeen\Id\Support\AppRequest;
 
@@ -43,7 +44,7 @@ class AppShipping
     public function zone(string $id): ?object
     {
         try {
-            return AppRequest::send('GET', sprintf('v1/client/shipping-zones/%s', $id))->data;
+            return AppRequest::send('GET', Path::format('v1/client/shipping-zones/%s', $id))->data;
         } catch (ApiException $e) {
             if ($e->isNotFound()) {
                 return null;
@@ -87,7 +88,7 @@ class AppShipping
      */
     public function updateZone(string $id, array $attributes): object
     {
-        return AppRequest::send('PATCH', sprintf('v1/client/shipping-zones/%s', $id), $attributes)->data;
+        return AppRequest::send('PATCH', Path::format('v1/client/shipping-zones/%s', $id), $attributes)->data;
     }
 
     /**
@@ -95,7 +96,7 @@ class AppShipping
      */
     public function deleteZone(string $id): void
     {
-        AppRequest::send('DELETE', sprintf('v1/client/shipping-zones/%s', $id));
+        AppRequest::send('DELETE', Path::format('v1/client/shipping-zones/%s', $id));
     }
 
     /**

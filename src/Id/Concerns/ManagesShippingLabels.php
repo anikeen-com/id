@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Concerns;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Result;
 use Throwable;
 
@@ -34,7 +35,7 @@ trait ManagesShippingLabels
      */
     public function shippingLabel(string $id): Result
     {
-        return $this->asApp()->request('GET', sprintf('v1/admin/shipping-labels/%s', $id));
+        return $this->asApp()->request('GET', Path::format('v1/admin/shipping-labels/%s', $id));
     }
 
     /**
@@ -44,7 +45,7 @@ trait ManagesShippingLabels
      */
     public function shippingLabelPdf(string $id): ?string
     {
-        $result = $this->asApp()->request('GET', sprintf('v1/admin/shipping-labels/%s/pdf', $id));
+        $result = $this->asApp()->request('GET', Path::format('v1/admin/shipping-labels/%s/pdf', $id));
 
         return $result->success() ? (string) $result->response()->getBody() : null;
     }
@@ -89,7 +90,7 @@ trait ManagesShippingLabels
      */
     public function voidShippingLabel(string $id): Result
     {
-        return $this->asApp()->request('POST', sprintf('v1/admin/shipping-labels/%s/void', $id));
+        return $this->asApp()->request('POST', Path::format('v1/admin/shipping-labels/%s/void', $id));
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Anikeen\Id\Concerns\HasParent;
 use Throwable;
@@ -40,7 +41,7 @@ class Shipment extends BaseResource
     public function deliveryNote(): string
     {
         $result = $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/orders/%s/shipments/%s/delivery-note', $this->order_id, $this->id));
+            ->request('GET', Path::format('v1/orders/%s/shipments/%s/delivery-note', $this->order_id, $this->id));
 
         return (string) $result->response?->getBody();
     }

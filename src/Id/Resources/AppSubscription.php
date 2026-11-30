@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasSubscriptionStatus;
 use Anikeen\Id\Exceptions\ApiException;
 use Anikeen\Id\Support\AppRequest;
@@ -167,7 +168,7 @@ class AppSubscription implements JsonSerializable
      */
     public function recordUsage(array $attributes): object
     {
-        return AppRequest::send('POST', sprintf('v1/client/subscriptions/%s/usage', $this->id), $attributes)->data;
+        return AppRequest::send('POST', Path::format('v1/client/subscriptions/%s/usage', $this->id), $attributes)->data;
     }
 
     /**
@@ -184,7 +185,7 @@ class AppSubscription implements JsonSerializable
         $page = 1;
 
         do {
-            $result = AppRequest::send('GET', sprintf('v1/client/subscriptions/%s/usage', $this->id), null, array_filter([
+            $result = AppRequest::send('GET', Path::format('v1/client/subscriptions/%s/usage', $this->id), null, array_filter([
                 'meter' => $meter,
                 'per_page' => 100,
                 'page' => $page,
@@ -203,7 +204,7 @@ class AppSubscription implements JsonSerializable
      */
     public function voidUsage(string $recordId): object
     {
-        return AppRequest::send('DELETE', sprintf('v1/client/subscriptions/%s/usage/%s', $this->id, $recordId))->data;
+        return AppRequest::send('DELETE', Path::format('v1/client/subscriptions/%s/usage/%s', $this->id, $recordId))->data;
     }
 
     /**
@@ -320,7 +321,7 @@ class AppSubscription implements JsonSerializable
      */
     private function send(string $method, string $action, ?array $payload = null): self
     {
-        $this->data = AppRequest::send($method, sprintf('v1/client/subscriptions/%s%s', $this->id, $action), $payload)->data;
+        $this->data = AppRequest::send($method, Path::format('v1/client/subscriptions/%s', $this->id).$action, $payload)->data;
 
         return $this;
     }

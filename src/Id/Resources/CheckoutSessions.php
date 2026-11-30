@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Anikeen\Id\Contracts\Billable;
 use Anikeen\Id\Exceptions\ResourceException;
@@ -45,7 +46,7 @@ class CheckoutSessions
     {
         try {
             return (new CheckoutSession(fn () => $this->billable->anikeenId()
-                ->request('GET', sprintf('v1/checkout-sessions/%s', $id))))
+                ->request('GET', Path::format('v1/checkout-sessions/%s', $id))))
                 ->setBillable($this->billable);
         } catch (ResourceException $e) {
             if ($e->getCode() === 404) {

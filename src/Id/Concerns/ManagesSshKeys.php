@@ -3,6 +3,7 @@
 
 namespace Anikeen\Id\Concerns;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\ApiOperations\Get;
 use Anikeen\Id\Resources\SshKeys;
 use Throwable;
@@ -21,7 +22,7 @@ trait ManagesSshKeys
     {
         $app = $this->asApp();
 
-        return SshKeys::builder(fn() => $app->get(sprintf('v1/client/users/%s/ssh-keys', $userId)))
+        return SshKeys::builder(fn() => $app->get(Path::format('v1/client/users/%s/ssh-keys', $userId)))
             ->setParent($app);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Throwable;
 
@@ -55,7 +56,7 @@ class PaymentMethods extends BaseCollection
         unset($this->defaultPaymentMethodCache);
 
         return (new PaymentMethod(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/payment-methods/%s/default', $id))))
+            ->request('PUT', Path::format('v1/payment-methods/%s/default', $id))))
             ->setBillable($this->billable);
     }
 
@@ -67,7 +68,7 @@ class PaymentMethods extends BaseCollection
     public function find(string $id): ?PaymentMethod
     {
         return (new PaymentMethod(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/payment-methods/%s', $id))))
+            ->request('GET', Path::format('v1/payment-methods/%s', $id))))
             ->setBillable($this->billable);
     }
 }

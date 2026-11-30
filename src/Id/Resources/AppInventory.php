@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Exceptions\ApiException;
 use Anikeen\Id\Support\AppRequest;
 
@@ -105,7 +106,7 @@ class AppInventory
     public function product(string $id): ?object
     {
         try {
-            return AppRequest::send('GET', sprintf('v1/client/products/%s', $id))->data;
+            return AppRequest::send('GET', Path::format('v1/client/products/%s', $id))->data;
         } catch (ApiException $e) {
             if ($e->isNotFound()) {
                 return null;
@@ -247,7 +248,7 @@ class AppInventory
      */
     public function updateProduct(string $id, array $attributes): object
     {
-        return AppRequest::send('PATCH', sprintf('v1/client/products/%s', $id), $attributes)->data;
+        return AppRequest::send('PATCH', Path::format('v1/client/products/%s', $id), $attributes)->data;
     }
 
     /**
@@ -282,7 +283,7 @@ class AppInventory
      */
     public function price(string $productId, ?string $userId = null, ?string $group = null, ?string $couponCode = null, ?string $firstPeriod = null): object
     {
-        return AppRequest::send('GET', sprintf('v1/client/products/%s/price', $productId), null, array_filter([
+        return AppRequest::send('GET', Path::format('v1/client/products/%s/price', $productId), null, array_filter([
             'user_id' => $userId,
             'group' => $group,
             'coupon_code' => $couponCode,
@@ -349,7 +350,7 @@ class AppInventory
      */
     public function resellerDiscount(string $id): ?object
     {
-        return $this->findOrNull(sprintf('v1/client/reseller-discounts/%s', $id));
+        return $this->findOrNull(Path::format('v1/client/reseller-discounts/%s', $id));
     }
 
     /**
@@ -376,7 +377,7 @@ class AppInventory
      */
     public function updateResellerDiscount(string $id, array $attributes): object
     {
-        return AppRequest::send('PATCH', sprintf('v1/client/reseller-discounts/%s', $id), $attributes)->data;
+        return AppRequest::send('PATCH', Path::format('v1/client/reseller-discounts/%s', $id), $attributes)->data;
     }
 
     /**
@@ -386,7 +387,7 @@ class AppInventory
      */
     public function deleteResellerDiscount(string $id): void
     {
-        AppRequest::send('DELETE', sprintf('v1/client/reseller-discounts/%s', $id));
+        AppRequest::send('DELETE', Path::format('v1/client/reseller-discounts/%s', $id));
     }
 
     /**
@@ -397,7 +398,7 @@ class AppInventory
      */
     public function deleteProduct(string $id): void
     {
-        AppRequest::send('DELETE', sprintf('v1/client/products/%s', $id));
+        AppRequest::send('DELETE', Path::format('v1/client/products/%s', $id));
     }
 
     /**
@@ -410,7 +411,7 @@ class AppInventory
      */
     public function stockMovements(string $productId, array $filters = []): array
     {
-        return $this->allPages(sprintf('v1/client/products/%s/stock-movements', $productId), $filters);
+        return $this->allPages(Path::format('v1/client/products/%s/stock-movements', $productId), $filters);
     }
 
     /**
@@ -425,7 +426,7 @@ class AppInventory
      */
     public function bookStock(string $productId, string $type, int $quantity, ?string $reference = null, ?string $note = null, ?string $warehouseId = null): object
     {
-        return AppRequest::send('POST', sprintf('v1/client/products/%s/stock-movements', $productId), array_filter([
+        return AppRequest::send('POST', Path::format('v1/client/products/%s/stock-movements', $productId), array_filter([
             'type' => $type,
             'quantity' => $quantity,
             'reference' => $reference,
@@ -453,7 +454,7 @@ class AppInventory
      */
     public function count(string $productId, int $stockOnHand, ?string $reference = null, ?string $note = null, ?string $warehouseId = null): object
     {
-        return AppRequest::send('POST', sprintf('v1/client/products/%s/inventory-count', $productId), array_filter([
+        return AppRequest::send('POST', Path::format('v1/client/products/%s/inventory-count', $productId), array_filter([
             'stock_on_hand' => $stockOnHand,
             'reference' => $reference,
             'note' => $note,
@@ -475,7 +476,7 @@ class AppInventory
      */
     public function priceHistory(string $productId): object
     {
-        return AppRequest::send('GET', sprintf('v1/client/products/%s/prices', $productId))->data;
+        return AppRequest::send('GET', Path::format('v1/client/products/%s/prices', $productId))->data;
     }
 
     /**
@@ -507,7 +508,7 @@ class AppInventory
      */
     public function transferStock(string $productId, string $fromWarehouseId, string $toWarehouseId, int $quantity, ?string $reference = null, ?string $note = null): array
     {
-        return AppRequest::send('POST', sprintf('v1/client/products/%s/stock-transfers', $productId), array_filter([
+        return AppRequest::send('POST', Path::format('v1/client/products/%s/stock-transfers', $productId), array_filter([
             'from_warehouse_id' => $fromWarehouseId,
             'to_warehouse_id' => $toWarehouseId,
             'quantity' => $quantity,
@@ -538,7 +539,7 @@ class AppInventory
      */
     public function warehouse(string $id): ?object
     {
-        return $this->findOrNull(sprintf('v1/client/warehouses/%s', $id));
+        return $this->findOrNull(Path::format('v1/client/warehouses/%s', $id));
     }
 
     /**
@@ -563,7 +564,7 @@ class AppInventory
      */
     public function updateWarehouse(string $id, array $attributes): object
     {
-        return AppRequest::send('PATCH', sprintf('v1/client/warehouses/%s', $id), $attributes)->data;
+        return AppRequest::send('PATCH', Path::format('v1/client/warehouses/%s', $id), $attributes)->data;
     }
 
     /**
@@ -573,7 +574,7 @@ class AppInventory
      */
     public function deleteWarehouse(string $id): void
     {
-        AppRequest::send('DELETE', sprintf('v1/client/warehouses/%s', $id));
+        AppRequest::send('DELETE', Path::format('v1/client/warehouses/%s', $id));
     }
 
     /**
@@ -608,7 +609,7 @@ class AppInventory
     public function operator(string $id): ?object
     {
         try {
-            return AppRequest::send('GET', sprintf('v1/client/product-operators/%s', $id))->data;
+            return AppRequest::send('GET', Path::format('v1/client/product-operators/%s', $id))->data;
         } catch (ApiException $e) {
             if ($e->isNotFound()) {
                 return null;
@@ -658,7 +659,7 @@ class AppInventory
      */
     public function updateOperator(string $id, array $attributes): object
     {
-        return AppRequest::send('PATCH', sprintf('v1/client/product-operators/%s', $id), $attributes)->data;
+        return AppRequest::send('PATCH', Path::format('v1/client/product-operators/%s', $id), $attributes)->data;
     }
 
     /**
@@ -668,7 +669,7 @@ class AppInventory
      */
     public function deleteOperator(string $id): void
     {
-        AppRequest::send('DELETE', sprintf('v1/client/product-operators/%s', $id));
+        AppRequest::send('DELETE', Path::format('v1/client/product-operators/%s', $id));
     }
 
     /**
@@ -733,7 +734,7 @@ class AppInventory
      */
     public function supplier(string $id): ?object
     {
-        return $this->findOrNull(sprintf('v1/client/suppliers/%s', $id));
+        return $this->findOrNull(Path::format('v1/client/suppliers/%s', $id));
     }
 
     /**
@@ -771,7 +772,7 @@ class AppInventory
      */
     public function updateSupplier(string $id, array $attributes): object
     {
-        return AppRequest::send('PATCH', sprintf('v1/client/suppliers/%s', $id), $attributes)->data;
+        return AppRequest::send('PATCH', Path::format('v1/client/suppliers/%s', $id), $attributes)->data;
     }
 
     /**
@@ -781,7 +782,7 @@ class AppInventory
      */
     public function deleteSupplier(string $id): void
     {
-        AppRequest::send('DELETE', sprintf('v1/client/suppliers/%s', $id));
+        AppRequest::send('DELETE', Path::format('v1/client/suppliers/%s', $id));
     }
 
     /**
@@ -807,7 +808,7 @@ class AppInventory
     public function purchaseOrder(string $id): ?object
     {
         try {
-            return AppRequest::send('GET', sprintf('v1/client/purchase-orders/%s', $id))->data;
+            return AppRequest::send('GET', Path::format('v1/client/purchase-orders/%s', $id))->data;
         } catch (ApiException $e) {
             if ($e->isNotFound()) {
                 return null;
@@ -843,7 +844,7 @@ class AppInventory
      */
     public function orderPurchaseOrder(string $id): object
     {
-        return AppRequest::send('POST', sprintf('v1/client/purchase-orders/%s/order', $id))->data;
+        return AppRequest::send('POST', Path::format('v1/client/purchase-orders/%s/order', $id))->data;
     }
 
     /**
@@ -856,7 +857,7 @@ class AppInventory
      */
     public function receivePurchaseOrder(string $id, array $quantities, ?string $deliveryNote = null): object
     {
-        return AppRequest::send('POST', sprintf('v1/client/purchase-orders/%s/receive', $id), array_filter([
+        return AppRequest::send('POST', Path::format('v1/client/purchase-orders/%s/receive', $id), array_filter([
             'items' => array_map(fn ($itemId, $quantity) => ['id' => $itemId, 'quantity' => $quantity], array_keys($quantities), $quantities),
             'delivery_note' => $deliveryNote,
         ], fn ($value) => $value !== null))->data;
@@ -869,6 +870,6 @@ class AppInventory
      */
     public function cancelPurchaseOrder(string $id): object
     {
-        return AppRequest::send('POST', sprintf('v1/client/purchase-orders/%s/cancel', $id))->data;
+        return AppRequest::send('POST', Path::format('v1/client/purchase-orders/%s/cancel', $id))->data;
     }
 }

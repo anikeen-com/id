@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\AnikeenId;
 use Anikeen\Id\Contracts\Billable;
 use Anikeen\Id\Exceptions\ApiException;
@@ -83,7 +84,7 @@ class AppOrders
     public function find(string $id): ?object
     {
         try {
-            $order = AppRequest::send('GET', sprintf('v1/client/orders/%s', $id))->data;
+            $order = AppRequest::send('GET', Path::format('v1/client/orders/%s', $id))->data;
         } catch (ApiException $e) {
             if ($e->isNotFound()) {
                 return null;
@@ -118,7 +119,7 @@ class AppOrders
             throw new ApiException('Order not found.', 404, 'order_not_found');
         }
 
-        return (string) AppRequest::send('GET', sprintf('v1/client/orders/%s/invoice', $orderId))->response()?->getBody();
+        return (string) AppRequest::send('GET', Path::format('v1/client/orders/%s/invoice', $orderId))->response()?->getBody();
     }
 
     private function userId(): string

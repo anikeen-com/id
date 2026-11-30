@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Throwable;
 
@@ -20,7 +21,7 @@ class Invoice extends BaseResource
     public function getInvoiceTemporaryUrl(): ?string
     {
         return $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/invoices/%s', $this->id))
+            ->request('GET', Path::format('v1/invoices/%s', $this->id))
             ->data
             ->temporary_url ?? null;
     }
