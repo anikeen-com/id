@@ -1,9 +1,19 @@
 # Changelog
 
+## 3.13.0 (2026-11-30)
+
+Nightly price check of books (envoyr/anikeen-tasks#287). Same code as 3.13.0-beta.1. Needs the
+identity release with #287 (released 2026-11-30).
+
+### Added
+
+- `AppInventory::priceChecks()`: the app's books with their last price check (`isbn`, `checked_at`,
+  `next_check_at`, `source_gross_price`, `availability`, `availability_state`, `outcome`, …), all
+  pages; filter `checked_since`.
+
 ## 3.13.0-beta.1 (2026-11-29)
 
-Nightly price check of books (envoyr/anikeen-tasks#287). Needs the identity release with #287 (on
-staging).
+Nightly price check of books (envoyr/anikeen-tasks#287). Needs the identity release with #287.
 
 ### Added
 
