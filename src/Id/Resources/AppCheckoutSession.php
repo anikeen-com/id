@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\IsCheckoutSession;
 use Anikeen\Id\Exceptions\ApiException;
 use Anikeen\Id\Support\AppRequest;
@@ -90,7 +91,7 @@ class AppCheckoutSession implements JsonSerializable
      */
     private function send(string $method, string $action): self
     {
-        $this->data = AppRequest::send($method, sprintf('v1/client/checkout-sessions/%s%s', $this->id, $action))->data;
+        $this->data = AppRequest::send($method, Path::format('v1/client/checkout-sessions/%s', $this->id).$action)->data;
 
         return $this;
     }

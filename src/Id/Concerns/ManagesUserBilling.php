@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Concerns;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Exceptions\ApiException;
 use Anikeen\Id\Resources\AppCharge;
 use Anikeen\Id\Resources\AppCheckoutSessions;
@@ -61,7 +62,7 @@ trait ManagesUserBilling
      */
     public function createBillingPortalLinkForUser(string $userId, array $attributes = []): object
     {
-        return AppRequest::send('POST', sprintf('v1/client/users/%s/billing-portal', $userId), $attributes)->data;
+        return AppRequest::send('POST', Path::format('v1/client/users/%s/billing-portal', $userId), $attributes)->data;
     }
 
     /**
@@ -213,12 +214,12 @@ trait ManagesUserBilling
      */
     public function billingLimitForUser(string $userId): BillingLimit
     {
-        return new BillingLimit(AppRequest::send('GET', sprintf('v1/client/users/%s/billing-limit', rawurlencode($userId)))->data);
+        return new BillingLimit(AppRequest::send('GET', Path::format('v1/client/users/%s/billing-limit', $userId))->data);
     }
 
     private function chargesPath(string $userId, ?string $chargeId = null): string
     {
-        $path = sprintf('v1/client/users/%s/charges', rawurlencode($userId));
+        $path = Path::format('v1/client/users/%s/charges', $userId);
 
         return $chargeId === null ? $path : $path . '/' . rawurlencode($chargeId);
     }

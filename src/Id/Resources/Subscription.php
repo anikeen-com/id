@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Anikeen\Id\Concerns\HasConfirmationUrl;
 use Anikeen\Id\Concerns\HasSubscriptionStatus;
@@ -66,7 +67,7 @@ class Subscription extends BaseResource
     public function update(array $attributes): self
     {
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/subscriptions/%s', $this->id), $attributes)))
+            ->request('PUT', Path::format('v1/subscriptions/%s', $this->id), $attributes)))
             ->setBillable($this->billable);
     }
 
@@ -78,7 +79,7 @@ class Subscription extends BaseResource
     public function checkout(): self
     {
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/subscriptions/%s/checkout', $this->id))))
+            ->request('PUT', Path::format('v1/subscriptions/%s/checkout', $this->id))))
             ->setBillable($this->billable);
     }
 
@@ -94,7 +95,7 @@ class Subscription extends BaseResource
         ];
 
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/subscriptions/%s/revoke', $this->id), $attributes)))
+            ->request('PUT', Path::format('v1/subscriptions/%s/revoke', $this->id), $attributes)))
             ->setBillable($this->billable);
     }
 
@@ -106,7 +107,7 @@ class Subscription extends BaseResource
     public function pause(): self
     {
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/subscriptions/%s/pause', $this->id))))
+            ->request('PUT', Path::format('v1/subscriptions/%s/pause', $this->id))))
             ->setBillable($this->billable);
     }
 
@@ -118,7 +119,7 @@ class Subscription extends BaseResource
     public function resume(): self
     {
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/subscriptions/%s/resume', $this->id))))
+            ->request('PUT', Path::format('v1/subscriptions/%s/resume', $this->id))))
             ->setBillable($this->billable);
     }
 }

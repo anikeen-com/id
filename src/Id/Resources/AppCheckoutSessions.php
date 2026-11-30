@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Contracts\Billable;
 use Anikeen\Id\Exceptions\ApiException;
 use Anikeen\Id\Support\AppRequest;
@@ -90,7 +91,7 @@ class AppCheckoutSessions
     public function find(string $id): ?AppCheckoutSession
     {
         try {
-            $session = new AppCheckoutSession(AppRequest::send('GET', sprintf('v1/client/checkout-sessions/%s', $id))->data);
+            $session = new AppCheckoutSession(AppRequest::send('GET', Path::format('v1/client/checkout-sessions/%s', $id))->data);
         } catch (ApiException $e) {
             if ($e->isNotFound()) {
                 return null;

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- IDs in request paths are URL-encoded (`Anikeen\Support\Path::format()`): an ID with `/`, `?` or `#`
+  stays one path segment instead of reaching another endpoint (envoyr/anikeen-tasks#235).
+
 ## 3.13.0 (2026-11-30)
 
 Nightly price check of books (envoyr/anikeen-tasks#287). Same code as 3.13.0-beta.1. Needs the

@@ -318,6 +318,21 @@ class InventoryTest extends TestCase
         $this->assertSame('GET /api/v1/client/products/p1/prices Bearer app-token', $this->line(0));
     }
 
+    public function test_ids_in_request_paths_are_url_encoded(): void
+    {
+        $this->respond(200, ['data' => ['product_id' => 'a/b', 'gross_price' => 10.0, 'changes' => []]]);
+
+        app(AnikeenId::class)->inventory()->priceHistory('a/b?x#y');
+
+        // one path segment, never another endpoint (envoyr/anikeen-tasks#235)
+        $this->assertSame('GET /api/v1/client/products/a%2Fb%3Fx%23y/prices Bearer app-token', $this->line(0));
+
+        // no dot segment the base URI resolution would collapse
+        $this->respond(200, ['data' => ['product_id' => '..', 'gross_price' => 10.0, 'changes' => []]]);
+        app(AnikeenId::class)->inventory()->priceHistory('..');
+        $this->assertSame('GET /api/v1/client/products/%2E%2E/prices Bearer app-token', $this->line(1));
+    }
+
     public function test_price_checks_reads_every_page(): void
     {
         $this->respond(200, ['data' => [['product_id' => 'p1', 'isbn' => '9783963583940', 'availability_state' => 'available']], 'meta' => ['last_page' => 2]]);

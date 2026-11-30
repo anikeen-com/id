@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Throwable;
 
@@ -57,7 +58,7 @@ class Addresses extends BaseCollection
     public function find(string $id): ?Address
     {
         return (new Address(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/addresses/%s', $id))))
+            ->request('GET', Path::format('v1/addresses/%s', $id))))
             ->setBillable($this->billable);
     }
 
@@ -69,7 +70,7 @@ class Addresses extends BaseCollection
     public function defaultBillingAddress(): Address
     {
         return (new Address(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/addresses/%s', $this->billable->getUserData()->billing_address_id))))
+            ->request('GET', Path::format('v1/addresses/%s', $this->billable->getUserData()->billing_address_id))))
             ->setBillable($this->billable);
     }
 

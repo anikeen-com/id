@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Anikeen\Id\Concerns\HasParent;
 use Throwable;
@@ -45,7 +46,7 @@ class Shipments extends BaseCollection
     public function create(array $attributes = []): Shipment
     {
         return (new Shipment(fn() => $this->billable->anikeenId()
-            ->request('POST', sprintf('v1/orders/%s/shipments', $this->parent->id), $attributes)))
+            ->request('POST', Path::format('v1/orders/%s/shipments', $this->parent->id), $attributes)))
             ->setBillable($this->billable)
             ->setParent($this->parent);
     }
@@ -56,7 +57,7 @@ class Shipments extends BaseCollection
     public function find(string $id): ?Shipment
     {
         return (new Shipment(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/orders/%s/shipments/%s', $this->parent->id, $id))))
+            ->request('GET', Path::format('v1/orders/%s/shipments/%s', $this->parent->id, $id))))
             ->setBillable($this->billable)
             ->setParent($this->parent);
     }

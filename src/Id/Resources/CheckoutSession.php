@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Anikeen\Id\Concerns\IsCheckoutSession;
 use Throwable;
@@ -41,7 +42,7 @@ class CheckoutSession extends BaseResource
     public function cancel(): self
     {
         return (new self(fn () => $this->billable->anikeenId()
-            ->request('POST', sprintf('v1/checkout-sessions/%s/cancel', $this->id))))
+            ->request('POST', Path::format('v1/checkout-sessions/%s/cancel', $this->id))))
             ->setBillable($this->billable);
     }
 
@@ -51,7 +52,7 @@ class CheckoutSession extends BaseResource
     public function refresh(): self
     {
         return (new self(fn () => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/checkout-sessions/%s', $this->id))))
+            ->request('GET', Path::format('v1/checkout-sessions/%s', $this->id))))
             ->setBillable($this->billable);
     }
 }

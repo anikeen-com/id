@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasParent;
 use Throwable;
 
@@ -24,11 +25,11 @@ class SshKey extends BaseResource
      */
     public function update(string $name): self
     {
-        return (new self(fn() => $this->parent->put(sprintf('v1/ssh-keys/%s', $this->id), ['name' => $name])))->setParent($this->parent);
+        return (new self(fn() => $this->parent->put(Path::format('v1/ssh-keys/%s', $this->id), ['name' => $name])))->setParent($this->parent);
     }
 
     public function delete(): bool
     {
-        return $this->parent->delete(sprintf('v1/ssh-keys/%s', $this->id))->success();
+        return $this->parent->delete(Path::format('v1/ssh-keys/%s', $this->id))->success();
     }
 }

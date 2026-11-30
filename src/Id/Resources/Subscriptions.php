@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Anikeen\Id\Contracts\AppTokenRepository;
 use Anikeen\Id\Exceptions\ResourceException;
@@ -63,7 +64,7 @@ class Subscriptions extends BaseCollection
     public function find(string $id): ?Subscription
     {
         return (new Subscription(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/subscriptions/%s', $id))))
+            ->request('GET', Path::format('v1/subscriptions/%s', $id))))
             ->setBillable($this->billable);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Anikeen\Id\Concerns\HasConfirmationUrl;
 use Throwable;
@@ -83,7 +84,7 @@ class Order extends BaseResource
     public function update(array $attributes = []): self
     {
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/orders/%s', $this->id), $attributes)))
+            ->request('PUT', Path::format('v1/orders/%s', $this->id), $attributes)))
             ->setBillable($this->billable);
     }
 
@@ -97,7 +98,7 @@ class Order extends BaseResource
     public function checkout(): self
     {
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/orders/%s/checkout', $this->id))))
+            ->request('PUT', Path::format('v1/orders/%s/checkout', $this->id))))
             ->setBillable($this->billable);
     }
 
@@ -109,7 +110,7 @@ class Order extends BaseResource
     public function revoke(): self
     {
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/orders/%s/revoke', $this->id))))
+            ->request('PUT', Path::format('v1/orders/%s/revoke', $this->id))))
             ->setBillable($this->billable);
     }
 
@@ -121,7 +122,7 @@ class Order extends BaseResource
     public function delete(): bool
     {
         return $this->billable->anikeenId()
-            ->request('DELETE', sprintf('v1/orders/%s', $this->id))->success();
+            ->request('DELETE', Path::format('v1/orders/%s', $this->id))->success();
     }
 
     /**
@@ -136,7 +137,7 @@ class Order extends BaseResource
     public function shipments(bool $includePacked = false): Shipments
     {
         return Shipments::builder(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/orders/%s/shipments', $this->id), [], $includePacked ? ['include' => 'packed'] : []))
+            ->request('GET', Path::format('v1/orders/%s/shipments', $this->id), [], $includePacked ? ['include' => 'packed'] : []))
             ->setBillable($this->billable)
             ->setParent($this);
     }
@@ -157,7 +158,7 @@ class Order extends BaseResource
     public function orderItems(array $parameters = []): OrderItems
     {
         return OrderItems::builder(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/orders/%s/items', $this->id), [], $parameters))
+            ->request('GET', Path::format('v1/orders/%s/items', $this->id), [], $parameters))
             ->setBillable($this->billable)
             ->setParent($this);
     }

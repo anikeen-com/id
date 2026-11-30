@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Throwable;
 
@@ -66,7 +67,7 @@ class Address extends BaseResource
     public function update(array $attributes = []): self
     {
         return (new self(fn() => $this->billable->anikeenId()
-            ->request('PUT', sprintf('v1/addresses/%s', $this->id), $attributes)))
+            ->request('PUT', Path::format('v1/addresses/%s', $this->id), $attributes)))
             ->setBillable($this->billable);
     }
 
@@ -78,6 +79,6 @@ class Address extends BaseResource
     public function delete(): bool
     {
         return $this->billable->anikeenId()
-            ->request('DELETE', sprintf('v1/addresses/%s', $this->id))->success();
+            ->request('DELETE', Path::format('v1/addresses/%s', $this->id))->success();
     }
 }

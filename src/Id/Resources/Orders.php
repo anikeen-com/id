@@ -2,6 +2,7 @@
 
 namespace Anikeen\Id\Resources;
 
+use Anikeen\Support\Path;
 use Anikeen\Id\Concerns\HasBillable;
 use Throwable;
 
@@ -125,7 +126,7 @@ class Orders extends BaseCollection
     public function find(string $id): ?Order
     {
         return (new Order(fn() => $this->billable->anikeenId()
-            ->request('GET', sprintf('v1/orders/%s', $id))))
+            ->request('GET', Path::format('v1/orders/%s', $id))))
             ->setBillable($this->billable);
     }
 }
