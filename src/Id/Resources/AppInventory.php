@@ -479,6 +479,25 @@ class AppInventory
     }
 
     /**
+     * The app's books (tracked products with an ISBN as SKU) with the state of their last nightly
+     * price check by Anikeen ID: the price and availability found at the price source (jpc), when,
+     * and when the next check is due. Use it to leave these ISBNs to Anikeen ID instead of checking
+     * them yourself, and to show its result. Books never checked have `checked_at` null.
+     *
+     * @param  array{checked_since?: string}  $filters
+     *   - checked_since: Only books checked since this date (ISO 8601)
+     * @return list<object> each {product_id, sku, isbn, gross_price, price_bound, released_on, checked_at,
+     *                      next_check_at, source, outcome (same|changed|noted|not_found|failed), source_gross_price,
+     *                      availability (the source's text), availability_state (available|delayed|unavailable|not_found), url}
+     *
+     * @throws ApiException
+     */
+    public function priceChecks(array $filters = []): array
+    {
+        return $this->allPages('v1/client/products/price-checks', $this->query($filters));
+    }
+
+    /**
      * Moves units between two warehouses of the catalog (Umlagerung): two `transfer` movements,
      * the product's total stays.
      *

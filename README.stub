@@ -973,6 +973,26 @@ and orders don't reserve anything. `stock_blocked` counts free units in blocked 
 (or the quarantine area): still in stock, but not for sale; a change sends `product.updated`
 with `changed: ["stock_blocked"]`. Products of apps never show in the public `v1/products`.
 
+#### Book prices (nightly price check)
+
+Anikeen ID checks the prices of books (an ISBN as SKU) at the price source (jpc.de) at night,
+by their age (newer books more often, at least 48 hours apart), and takes over a new price of a
+price-bound book at once (`product.updated`). Read the last check of every book, e.g. to leave
+these ISBNs to Anikeen ID and show its result:
+
+```php
+foreach ($inventory->priceChecks() as $check) {
+    $check->isbn;                  // "9783551804808"
+    $check->checked_at;            // null: not checked yet
+    $check->source_gross_price;    // the price found, e.g. 7.5
+    $check->availability_state;    // available, delayed, unavailable or not_found
+    $check->availability;          // the source's text, e.g. "sofort lieferbar"
+    $check->next_check_at;
+}
+
+$inventory->priceHistory($product->id);   // every price change with its source, the last checks
+```
+
 ### Stock
 
 The stock only changes by movements, each one in the product's journal:
