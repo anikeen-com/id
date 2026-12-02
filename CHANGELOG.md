@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.14.0 (2026-12-02)
+
+Sales per product for purchase planning (envoyr/anikeen-tasks#384). Needs the identity release with
+`v1/client/products/sales` (anikeen-com/identity#354). Same code as 3.14.0-beta.1.
+
+### Added
+
+- `AppInventory::sales($from, $to)`: sold units per product in a period (`sold`, `cancelled`,
+  `returned`, `units`), from the stock journal of Anikeen ID.
+
+### Deprecated
+
+- `OrderItem::update()`: Anikeen ID has no update of an order item – the endpoint always answered
+  403 and was removed (now 405, envoyr/anikeen-tasks#12). Delete the item and add a new one. The
+  method stays until 4.0; its docblock wrongly described an `items` array.
+
+### Fixed
+
+- IDs in request paths are URL-encoded (`Anikeen\Support\Path::format()`): an ID with `/`, `?` or `#`
+  stays one path segment instead of reaching another endpoint (envoyr/anikeen-tasks#235).
+
 ## 3.14.0-beta.1 (2026-12-02)
 
 Sales per product for purchase planning (envoyr/anikeen-tasks#384). Needs the identity release with
