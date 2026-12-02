@@ -346,4 +346,16 @@ class InventoryTest extends TestCase
         $this->assertStringContainsString('checked_since=2026-11-01', $this->sent[0]['request']->getUri()->getQuery());
         $this->assertStringContainsString('page=2', $this->sent[1]['request']->getUri()->getQuery());
     }
+
+    public function test_sales_reads_the_sold_units_of_a_period(): void
+    {
+        $this->respond(200, ['data' => [['product_id' => 'p1', 'sku' => '9783551804808', 'sold' => 3, 'cancelled' => 1, 'returned' => 0, 'units' => 2]],
+            'meta' => ['from' => '2026-11-01', 'to' => '2026-11-30', 'timezone' => 'Europe/Berlin']]);
+
+        $sales = app(AnikeenId::class)->inventory()->sales('2026-11-01', '2026-11-30');
+
+        $this->assertSame(2, $sales[0]->units);
+        $this->assertSame('GET /api/v1/client/products/sales Bearer app-token', $this->line(0));
+        $this->assertSame('from=2026-11-01&to=2026-11-30', $this->sent[0]['request']->getUri()->getQuery());
+    }
 }

@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 3.14.0-beta.1 (2026-12-02)
+
+Sales per product for purchase planning (envoyr/anikeen-tasks#384). Needs the identity release with
+`v1/client/products/sales` (anikeen-com/identity#354).
+
+### Added
+
+- `AppInventory::sales($from, $to)`: sold units per product in a period (`sold`, `cancelled`,
+  `returned`, `units`), from the stock journal of Anikeen ID.
 
 ### Deprecated
 

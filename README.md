@@ -993,6 +993,23 @@ foreach ($inventory->priceChecks() as $check) {
 $inventory->priceHistory($product->id);   // every price change with its source, the last checks
 ```
 
+#### Sales per product
+
+Sold units per product in a period, from the stock journal: online orders and register sales,
+less units cancelled before shipping and customer returns (days in Europe/Berlin, `to` inclusive,
+at most a year; only products with stock tracking). `units` can be 0 or negative when a return
+in the period belongs to an earlier sale. Useful for purchase planning:
+
+```php
+foreach ($inventory->sales('2026-11-01', '2026-11-30') as $row) {
+    $row->sku;        // "9783551804808"
+    $row->units;      // sold - cancelled - returned, most first
+    $row->sold;
+    $row->cancelled;
+    $row->returned;
+}
+```
+
 ### Stock
 
 The stock only changes by movements, each one in the product's journal:
@@ -2376,6 +2393,7 @@ public function receive(string $productId, int $quantity, ?string $reference = n
 public function count(string $productId, int $stockOnHand, ?string $reference = null, ?string $note = null, ?string $warehouseId = null): object
 public function priceHistory(string $productId): object
 public function priceChecks(array $filters = []): array
+public function sales(string $from, string $to): array
 public function transferStock(string $productId, string $fromWarehouseId, string $toWarehouseId, int $quantity, ?string $reference = null, ?string $note = null): array
 public function warehouses(): array
 public function warehouse(string $id): ?object
