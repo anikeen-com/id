@@ -502,7 +502,8 @@ class AppInventory
      * Sold units per product in a period, from the stock journal (e.g. for purchase planning):
      * sales online and at the register, less units cancelled before shipping and customer
      * returns. Days count in Europe/Berlin, `$to` inclusive, at most one year. Only products
-     * with movements in the period, most units first.
+     * with stock tracking and movements in the period, most units first; `units` may be 0 or
+     * negative when a return or cancellation in the period belongs to an earlier sale.
      *
      * @param string $from First day (Y-m-d)
      * @param string $to Last day (Y-m-d)

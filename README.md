@@ -997,7 +997,8 @@ $inventory->priceHistory($product->id);   // every price change with its source,
 
 Sold units per product in a period, from the stock journal: online orders and register sales,
 less units cancelled before shipping and customer returns (days in Europe/Berlin, `to` inclusive,
-at most a year). Useful for purchase planning:
+at most a year; only products with stock tracking). `units` can be 0 or negative when a return
+in the period belongs to an earlier sale. Useful for purchase planning:
 
 ```php
 foreach ($inventory->sales('2026-11-01', '2026-11-30') as $row) {
