@@ -499,6 +499,23 @@ class AppInventory
     }
 
     /**
+     * Sold units per product in a period, from the stock journal (e.g. for purchase planning):
+     * sales online and at the register, less units cancelled before shipping and customer
+     * returns. Days count in Europe/Berlin, `$to` inclusive, at most one year. Only products
+     * with movements in the period, most units first.
+     *
+     * @param string $from First day (Y-m-d)
+     * @param string $to Last day (Y-m-d)
+     * @return list<object> each {product_id, sku, sold, cancelled, returned, units (sold - cancelled - returned)}
+     *
+     * @throws ApiException 422 for a wrong period, "period_too_long" above a year
+     */
+    public function sales(string $from, string $to): array
+    {
+        return AppRequest::send('GET', 'v1/client/products/sales', query: ['from' => $from, 'to' => $to])->data;
+    }
+
+    /**
      * Moves units between two warehouses of the catalog (Umlagerung): two `transfer` movements,
      * the product's total stays.
      *
