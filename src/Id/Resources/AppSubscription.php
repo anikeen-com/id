@@ -41,6 +41,8 @@ use JsonSerializable;
  * @property ?array $payload
  * @property ?string $idempotency_key
  * @property ?string $checkout_session_id the checkout session the user confirms it in, if any
+ * @property bool $charge_immediately its first period is charged at the confirmation, not with the monthly bill
+ * @property ?string $first_order_id the order that charges the first period (charge_immediately), once confirmed
  * @property ?object $scheduled_change {applies_at, product_id, name, description, unit, price, discount, created_at, first_period}: a change() for the period end;
  *                    first_period (setup|transfer) when it carries the renewal price after a dearer first period (scheduled by Anikeen ID, not cancellable)
  * @property ?string $product_id the service of the app's catalog it was sold from (null: inline)
@@ -232,7 +234,15 @@ class AppSubscription implements JsonSerializable
      * The lines land on the current month's collective order, which is charged on the 1st of the
      * next month. $billElapsedPeriods needs both $startsAt and $maxNetAmount.
      *
-     * @throws ApiException 409 "already_active", "billing_address_missing", "period_already_ended",
+     * With `charge_immediately` the first period is charged now (off-session, on an order of its
+     * own) and the subscription starts once that is paid: 402 "payment_failed" (declined, it stays
+     * a draft) or "payment_requires_action" (the bank wants 3-D Secure: send the user to
+     * `confirmation_url` from the error body). $startsAt / $billElapsedPeriods are refused (409
+     * "charge_immediately_not_possible").
+     *
+     * @throws ApiException 402 "payment_failed", "payment_requires_action", 409 "payment_pending"
+     *     (charge_immediately: still processing, it starts once paid),
+     *     409 "already_active", "billing_address_missing", "period_already_ended",
      *     "elapsed_periods_not_allowed" (the elapsed periods can't be billed for this subscription),
      *     "elapsed_amount_exceeded" (they come to more than $maxNetAmount; the response body has
      *     the booked `net_amount`), …; 422 invalid input (e.g. a start older than the maximum age)

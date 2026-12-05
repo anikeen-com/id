@@ -45,7 +45,8 @@ class AppCheckoutSessions
      *         trial_ends_at?: null|string,
      *         trial_once?: bool,
      *         trial_payment_method?: null|string,
-     *         discount?: null|array{label: string, percent_off?: float|string, amount_off?: float|string, duration: string, duration_in_periods?: int}
+     *         discount?: null|array{label: string, percent_off?: float|string, amount_off?: float|string, duration: string, duration_in_periods?: int},
+     *         charge_immediately?: bool
      *     }>,
      *     return_url?: null|string,
      *     metadata?: null|array,
@@ -64,6 +65,9 @@ class AppCheckoutSessions
      *               (see AppSubscriptions::create()); a refused one answers 422 with a PricingError
      *               code and the field `subscriptions.<index>.product_id` or `.coupon_code`;
      *               first_period like AppSubscriptions::create().
+     *               charge_immediately (see AppSubscriptions::create()): confirming charges the
+     *               first periods of these subscriptions right away; the whole session starts
+     *               (`checkout.completed`) only once that payment succeeded.
      *               withdrawal_waiver_required: consumers expressly request on the confirmation
      *               page that the subscriptions start before the withdrawal period ends and
      *               acknowledge the value compensation (§ 356 Abs. 4 / § 357a Abs. 2 BGB); stored

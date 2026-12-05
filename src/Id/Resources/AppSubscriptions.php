@@ -65,6 +65,7 @@ class AppSubscriptions
      *     trial_once?: bool,
      *     trial_payment_method?: null|string,
      *     discount?: null|array{label: string, percent_off?: float|string, amount_off?: float|string, duration: string, duration_in_periods?: int},
+     *     charge_immediately?: bool,
      *     idempotency_key?: null|string
      * } $attributes With an idempotency_key (max. 191 characters), a retried call returns the
      *               subscription created by the first one instead of a duplicate.
@@ -94,6 +95,11 @@ class AppSubscriptions
      *               amount_off (net per period, at most the price), duration `once` (the first
      *               billed period), `repeating` (duration_in_periods billed periods) or
      *               `forever`. Not combinable with a monthly_cap.
+     *               charge_immediately: charge the first period at the confirmation (checkout)
+     *               from the user's payment method, on an order of its own, instead of with the
+     *               monthly bill; the subscription starts only once that payment succeeded
+     *               (`first_order_id`). Renewals and usage stay on the monthly bill. Not with a
+     *               trial, a takeover or a monthly cap (422).
      *
      * @throws ApiException 422 validation or a PricingError code (isPricingError(), e.g.
      *                      coupon_expired), 409 "idempotency_key_conflict", …
