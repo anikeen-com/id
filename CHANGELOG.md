@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.15.0-beta.1 (2026-12-05)
+
+Charge the first period of a subscription at the confirmation instead of with the monthly bill
+(anikeen-com/identity#364). Needs the identity release with `charge_immediately`.
+
+### Added
+
+- `charge_immediately` for `AppSubscriptions::create()`, `Subscriptions::create()` and per
+  subscription in `AppCheckoutSessions::create()`: the first period is charged right away on an
+  order of its own; the subscription starts once it is paid. `AppSubscription` documents
+  `charge_immediately` and `first_order_id`; `checkout()` documents 402 `payment_failed` /
+  `payment_requires_action` (with `confirmation_url`).
+
 ## 3.14.0 (2026-12-02)
 
 Sales per product for purchase planning (envoyr/anikeen-tasks#384). Needs the identity release with

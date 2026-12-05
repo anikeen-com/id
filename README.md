@@ -663,6 +663,42 @@ match ($event['type']) {
 };
 ```
 
+#### Charging the first period immediately
+
+Subscriptions are billed in arrears: every started period lands on the user's monthly bill, charged
+on the 1st of the next month. To get paid before you deliver (e.g. a Pro plan), set
+`charge_immediately`: confirming then charges the **first period right away** from the user's
+payment method, on an order of its own (`first_order_id`, invoiced on payment). The subscription
+stays a draft until that payment succeeded – only then `subscription.activated` (and
+`checkout.completed` for a session) arrive. A declined payment sends `order.payment_failed` and
+leaves it unconfirmed; the user can confirm again. Renewals and usage stay on the monthly bill. Not
+combinable with a trial, a takeover or a monthly cap (422).
+
+```php
+use Anikeen\Id\Exceptions\ApiException;
+
+$subscription = $user->appSubscriptions()->create([
+    'name' => 'Pro',
+    'unit' => 'month',
+    'price' => 8.40,
+    'charge_immediately' => true,
+]);
+
+// third-party apps and checkout sessions: the user pays on the confirmation page
+// trusted apps checking out directly: charged off-session
+try {
+    $subscription->checkout();            // paid: running now
+} catch (ApiException $e) {
+    if ($e->error === 'payment_requires_action') {
+        return redirect($e->body()?->confirmation_url); // 3-D Secure: the user pays there
+    }
+
+    // 402 payment_failed: declined, the subscription stays a draft
+}
+```
+
+Works the same per subscription of a checkout session (`subscriptions.*.charge_immediately`).
+
 #### Discounts
 
 A `discount` (e.g. a coupon) lowers the price of billed periods: every discounted period gets a

@@ -30,7 +30,8 @@ class Subscriptions extends BaseCollection
      *      trial_ends_at?: null|string,
      *      trial_once?: bool,
      *      trial_payment_method?: null|string,
-     *      discount?: null|array{label: string, percent_off?: float|string, amount_off?: float|string, duration: string, duration_in_periods?: int}
+     *      discount?: null|array{label: string, percent_off?: float|string, amount_off?: float|string, duration: string, duration_in_periods?: int},
+     *      charge_immediately?: bool
      *  } $attributes The subscription data:
      *    - group:          The group (optional)
      *    - name:           The name
@@ -47,6 +48,8 @@ class Subscriptions extends BaseCollection
      *    - trial_once:     Refuse the trial if the user already had one with the app in the group (optional)
      *    - trial_payment_method: TrialPaymentMethod::REQUIRED (default) or ::OPTIONAL, only with a trial (optional)
      *    - discount:       A discount per billed period, see AppSubscriptions::create() (optional)
+     *    - charge_immediately: Charge the first period at the confirmation, not with the monthly bill;
+     *                      the user confirms and pays on the confirmation page (optional)
      * @throws Throwable
      */
     public function create(array $attributes): Subscription
