@@ -240,7 +240,8 @@ class AppSubscription implements JsonSerializable
      * `confirmation_url` from the error body). $startsAt / $billElapsedPeriods are refused (409
      * "charge_immediately_not_possible").
      *
-     * @throws ApiException 402 "payment_failed", "payment_requires_action" (charge_immediately),
+     * @throws ApiException 402 "payment_failed", "payment_requires_action", 409 "payment_pending"
+     *     (charge_immediately: still processing, it starts once paid),
      *     409 "already_active", "billing_address_missing", "period_already_ended",
      *     "elapsed_periods_not_allowed" (the elapsed periods can't be billed for this subscription),
      *     "elapsed_amount_exceeded" (they come to more than $maxNetAmount; the response body has

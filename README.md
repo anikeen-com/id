@@ -694,6 +694,7 @@ try {
     }
 
     // 402 payment_failed: declined, the subscription stays a draft
+    // 409 payment_pending: still processing, it starts once the payment arrives
 }
 ```
 
