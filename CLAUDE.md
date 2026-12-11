@@ -63,3 +63,7 @@ CI (`.github/workflows/tests.yml`) runs PHPUnit on PHP 8.3, 8.4 and 8.5 (the ser
 - Code, comments, docs and commit messages in English. Commit subjects are short, imperative,
   sentence case (e.g. "Ship orders: shipments with delivery notes"). Work happens on feature
   branches merged via PR into `main`.
+
+## Issues
+- Tasks for the SDK are issues in `anikeen-com/id`. This repo is **public**: issues and PRs are visible to everyone – write them technical and neutral, without internal details (prices, servers, customers, business plans). Such context stays in the private repo that drives the change (usually `anikeen-com/identity`) and links here.
+- Commits/PRs: `Closes #n`; cross-repo links as `anikeen-com/<repo>#n`. No issue references in code comments.
