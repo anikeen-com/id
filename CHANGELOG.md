@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+`charge_immediately` makes a subscription prepaid, and payment options of orders. Needs the identity
+release with `renewal_order_id`.
+
+### Changed
+
+- `charge_immediately` charges every period before it starts and every upgrade before it applies, not
+  only the first period; units month and year only, for all subscriptions of a checkout session or none.
+
+### Added
+
+- `AppSubscription` documents `renewal_order_id`, `change_order_id` and the payment errors of `change()`.
+- `AnikeenId::createChargeForUser()`: `gross_unit_price` instead of `unit_price` charges exactly that
+  gross price; `AppCharge` documents it.
+- `Orders::create()` documents `idempotency_key`, `on_payment_failure` and `withdrawal_waiver_required`.
+
 ## 3.15.0-beta.1 (2026-12-05)
 
 Charge the first period of a subscription at the confirmation instead of with the monthly bill

@@ -41,8 +41,10 @@ use JsonSerializable;
  * @property ?array $payload
  * @property ?string $idempotency_key
  * @property ?string $checkout_session_id the checkout session the user confirms it in, if any
- * @property bool $charge_immediately its first period is charged at the confirmation, not with the monthly bill
+ * @property bool $charge_immediately prepaid: every period is charged before it starts and every upgrade before it applies
  * @property ?string $first_order_id the order that charges the first period (charge_immediately), once confirmed
+ * @property ?string $renewal_order_id charge_immediately: the order of the next period until it is paid
+ * @property ?string $change_order_id charge_immediately: the order of an upgrade until it is paid
  * @property ?object $scheduled_change {applies_at, product_id, name, description, unit, price, discount, created_at, first_period}: a change() for the period end;
  *                    first_period (setup|transfer) when it carries the renewal price after a dearer first period (scheduled by Anikeen ID, not cancellable)
  * @property ?string $product_id the service of the app's catalog it was sold from (null: inline)
@@ -100,6 +102,9 @@ class AppSubscription implements JsonSerializable
      * - `apply: period_end`: nothing changes now; the subscription has `scheduled_change` and the
      *   next period is billed at the new values. A new scheduled change replaces the previous one.
      *
+     * With `charge_immediately`, `now` charges the prorated difference at once and the change applies when it is
+     * paid; a lower price (409 "credit_exceeds_bill") or another unit (422) only at the period end.
+     *
      * During a free trial nothing was billed, so both just change what the trial ends in.
      * Webhook `subscription.updated` (with `data.previous_attributes`) when the change takes effect.
      *
@@ -128,7 +133,9 @@ class AppSubscription implements JsonSerializable
      *
      * @throws ApiException 409 "not_changeable" (not running: draft, paused, cancelling, …),
      *                      "proration_not_possible", "credit_exceeds_bill",
-     *                      "billing_address_missing"; 422 validation or, with product_id, a
+     *                      "billing_address_missing"; charge_immediately: 402 "payment_failed" (the old plan
+     *                      stays), 402 "payment_requires_action" (with `confirmation_url`), 409
+     *                      "payment_pending", each with `order_id`; 422 validation or, with product_id, a
      *                      PricingError code (isPricingError(), also `monthly_cap_differs`)
      */
     public function change(array $attributes): self

@@ -48,7 +48,7 @@ class Subscriptions extends BaseCollection
      *    - trial_once:     Refuse the trial if the user already had one with the app in the group (optional)
      *    - trial_payment_method: TrialPaymentMethod::REQUIRED (default) or ::OPTIONAL, only with a trial (optional)
      *    - discount:       A discount per billed period, see AppSubscriptions::create() (optional)
-     *    - charge_immediately: Charge the first period at the confirmation, not with the monthly bill;
+     *    - charge_immediately: Charge every period and upgrade upfront (the first at the confirmation), not with the monthly bill;
      *                      the user confirms and pays on the confirmation page (optional)
      * @throws Throwable
      */

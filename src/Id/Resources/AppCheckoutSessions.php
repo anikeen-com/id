@@ -68,6 +68,7 @@ class AppCheckoutSessions
      *               charge_immediately (see AppSubscriptions::create()): confirming charges the
      *               first periods of these subscriptions right away; the whole session starts
      *               (`checkout.completed`) only once that payment succeeded.
+     *               All subscriptions of the session or none.
      *               withdrawal_waiver_required: consumers expressly request on the confirmation
      *               page that the subscriptions start before the withdrawal period ends and
      *               acknowledge the value compensation (§ 356 Abs. 4 / § 357a Abs. 2 BGB); stored

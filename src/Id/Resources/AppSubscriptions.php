@@ -98,8 +98,12 @@ class AppSubscriptions
      *               charge_immediately: charge the first period at the confirmation (checkout)
      *               from the user's payment method, on an order of its own, instead of with the
      *               monthly bill; the subscription starts only once that payment succeeded
-     *               (`first_order_id`). Renewals and usage stay on the monthly bill. Not with a
-     *               trial, a takeover or a monthly cap (422).
+     *               (`first_order_id`). Not with a trial, a takeover or a monthly cap (422); in a
+     *               session for all subscriptions or none. Every renewal is charged before its
+     *               period starts (3 days, SEPA direct debit 7) and every upgrade before it
+     *               applies, each on an order of its own. An unpaid renewal isn't retried: the
+     *               subscription expires with the paid period (`subscription.expired`, reason
+     *               `renewal_payment_failed`). Units month and year only.
      *
      * @throws ApiException 422 validation or a PricingError code (isPricingError(), e.g.
      *                      coupon_expired), 409 "idempotency_key_conflict", …
