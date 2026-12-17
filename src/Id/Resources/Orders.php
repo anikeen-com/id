@@ -60,6 +60,9 @@ class Orders extends BaseCollection
      *     shipping_countries?: null|list<string>,
      *     shipping_excluded_postal_codes?: null|array<string, list<string>>,
      *     ship_after?: null|string,
+     *     idempotency_key?: null|string,
+     *     on_payment_failure?: null|string,
+     *     withdrawal_waiver_required?: bool,
      *     return_url?: null|string,
      *     metadata?: null|array,
      *     items: array<array{
@@ -95,6 +98,12 @@ class Orders extends BaseCollection
      *   - shipping_excluded_postal_codes: Postal codes left out of shipping_countries, e.g. ['DE' => ['27498', '78266']] (optional)
      *   - ship_after:       Date (Y-m-d) until which the warehouse holds the goods back, e.g. to send a customer's orders
      *                       together in one parcel; today up to 3 months ahead (optional)
+     *   - idempotency_key:  Max. 191 characters, per app and user: a repeated call returns the first order and never
+     *                       charges twice (optional)
+     *   - on_payment_failure: `retry` (default: a declined payment is tried again after 3, 7 and 14 days) or `cancel`:
+     *                       it cancels the order, nothing is owed (optional)
+     *   - withdrawal_waiver_required: Consumers expressly request on the confirmation page that digital goods are
+     *                       delivered before the withdrawal period ends (optional)
      *   - return_url:       Where the user returns after confirming (same origin as one of the app's redirect URIs; optional)
      *   - metadata:         The app's own data (max. 50 keys), returned as is in the API and webhooks (optional)
      *   - items:            Array of order items:

@@ -663,7 +663,7 @@ match ($event['type']) {
 };
 ```
 
-#### Charging the first period immediately
+#### Charging immediately (prepaid)
 
 Subscriptions are billed in arrears: every started period lands on the user's monthly bill, charged
 on the 1st of the next month. To get paid before you deliver (e.g. a Pro plan), set
@@ -671,7 +671,7 @@ on the 1st of the next month. To get paid before you deliver (e.g. a Pro plan), 
 payment method, on an order of its own (`first_order_id`, invoiced on payment). The subscription
 stays a draft until that payment succeeded – only then `subscription.activated` (and
 `checkout.completed` for a session) arrive. A declined payment sends `order.payment_failed` and
-leaves it unconfirmed; the user can confirm again. Renewals and usage stay on the monthly bill. Not
+leaves it unconfirmed; the user can confirm again. Monthly and yearly subscriptions only; not
 combinable with a trial, a takeover or a monthly cap (422).
 
 ```php
@@ -698,7 +698,30 @@ try {
 }
 ```
 
-Works the same per subscription of a checkout session (`subscriptions.*.charge_immediately`).
+Works the same per subscription of a checkout session (`subscriptions.*.charge_immediately`),
+for all of them or none.
+
+It also charges **every renewal before its period starts** (3 days, SEPA direct debit 7) and **every
+upgrade before it applies**, each on an order of its own.
+
+- `subscription.renewed` is sent once the next period is paid, which can be days before it starts:
+  grant access from `data.period.period_start` to `period_end`.
+- A declined renewal isn't retried. The user can pay the order until the paid period ends; then the
+  order is cancelled and `subscription.expired` arrives with `data.reason` `renewal_payment_failed`.
+
+```php
+try {
+    $subscription->change(['apply' => 'now', 'name' => 'Pro', 'price' => 15.117647]); // paid and applied
+} catch (ApiException $e) {
+    // 402 payment_failed: the old plan stays, nothing is owed
+    // 402 payment_requires_action: 3-D Secure at $e->body()?->confirmation_url
+    // 409 payment_pending: applies once the payment arrives (subscription.updated)
+    // 409 credit_exceeds_bill: a lower price, use 'apply' => 'period_end'
+}
+```
+
+One-off orders take `'on_payment_failure' => 'cancel'` (a declined order is cancelled instead of
+retried) and an `idempotency_key`.
 
 #### Discounts
 
@@ -1532,6 +1555,7 @@ $charge = $anikeen->createChargeForUser($user->anikeen_id, [
     'type' => 'physical',                            // digital (default), physical, physical-reduced
     'quantity' => 2,
     'unit_price' => '4.00',                          // net per piece, up to 6 decimals
+    // 'gross_unit_price' => '4.99',                 // or gross: the charge adds exactly this to the bill
     'reference' => "order-{$shipment->order_id}",    // your own id; not on the bill
     // 'group' => $team->id,                         // only a group your app already bills the user in
     // 'occurred_at' => '2026-11-05T14:00:00Z',      // the service date, at most 31 days ago

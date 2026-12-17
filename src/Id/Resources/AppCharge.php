@@ -21,6 +21,7 @@ use JsonSerializable;
  * @property int $quantity
  * @property string $unit "piece"
  * @property string $unit_price net per piece
+ * @property ?string $gross_unit_price gross per piece, when the charge was booked with one
  * @property string $net_amount
  * @property string $gross_amount what the charge added to the bill, VAT included
  * @property string $currency_iso

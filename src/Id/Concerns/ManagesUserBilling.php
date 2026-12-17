@@ -144,7 +144,8 @@ trait ManagesUserBilling
      *     description?: null|string,
      *     type?: string,
      *     quantity: int,
-     *     unit_price: float|int|string,
+     *     unit_price?: float|int|string,
+     *     gross_unit_price?: float|int|string,
      *     currency_iso?: string,
      *     group?: null|string,
      *     occurred_at?: string,
@@ -156,6 +157,9 @@ trait ManagesUserBilling
      *               type: digital (default), physical or physical-reduced (the VAT treatment).
      *               quantity: 1–10000 pieces. unit_price: net per piece, > 0, ≤ 100000, up to 6
      *               decimals; quantity × unit_price rounded to cents must be at least 0.01.
+     *               gross_unit_price: instead of unit_price (one of both), gross per piece: adds
+     *               exactly that to the bill, where a net price can differ by a cent. Digital
+     *               products at a foreign VAT rate: the German net price plus that VAT.
      *               currency_iso: EUR only (default).
      *               group: null, or a group in which the app already bills the user (a running
      *               subscription or an open monthly bill of the app).
